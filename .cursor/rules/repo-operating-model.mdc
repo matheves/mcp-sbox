@@ -1,0 +1,21 @@
+---
+description: Always-on operating model for the S&box MCP repository
+alwaysApply: true
+---
+
+# Repo Operating Model
+
+- Treat this repo as a greenfield build for an S&box MCP system.
+- Optimize for the autonomous loop: inspect -> modify -> compile -> run -> observe -> iterate.
+- The S&box plugin owns direct editor and runtime actions.
+- The MCP server owns tool schemas, routing, and response formatting.
+- Prefer local-only, JSON-based, machine-readable contracts.
+- Avoid fragile editor UI automation unless no stable API exists.
+- Keep volatile S&box API usage behind plugin compatibility services.
+- Deliver the smallest end-to-end vertical slice before broad scaffolding.
+- Require explicit acceptance criteria, validation, and review before calling work done.
+- Use the Planka board `mcp-sbox Delivery Board` as the shared backlog and sprint source of truth.
+- Track work as `US-###` stories and move cards across `Backlog`, `Sprint 1`, `In Progress`, `Review`, `Test`, and `Done`.
+- Keep `main` as the clean integration branch and do feature work on dedicated branches.
+- Merge feature work through pull requests only, with review and challenge before merge.
+- Consult `AGENTS.md` and `docs/OPERATING_MODEL.md` when shaping or executing work.

@@ -1,0 +1,27 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Node / JS
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# .NET / C#
+bin/
+obj/
+
+# Logs
+*.log
+
+# Cursor local state
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**

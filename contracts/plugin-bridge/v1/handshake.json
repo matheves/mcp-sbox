@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/plugin-bridge/v1/handshake.json",
+  "title": "PluginBridgeHandshake",
+  "type": "object",
+  "required": [
+    "requestId",
+    "method",
+    "params"
+  ],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "method": {
+      "const": "handshake"
+    },
+    "params": {
+      "type": "object",
+      "required": [
+        "clientName",
+        "clientVersion",
+        "protocolVersion"
+      ],
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clientVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protocolVersion": {
+          "type": "string",
+          "const": "1.0"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
