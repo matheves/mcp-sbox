@@ -22,6 +22,15 @@ The first product target is a multiplayer tower defense prototype, but the platf
 - Prefer general tool contracts first, then add tower-defense-specific enrichments.
 - Design outputs for machine consumption first and human readability second.
 
+## V1 Runtime Target
+
+The V1 target is explicitly Windows-native:
+
+- S&box editor and plugin run on Windows
+- MCP server V1 runs on Windows as the canonical runtime
+- real smoke tests for S&box integration are performed from Windows
+- WSL is not a supported V1 execution mode
+
 ## Kanban Operating Rules
 
 The shared delivery board for this repo is `mcp-sbox Delivery Board` in the `MCP-Sbox` Planka project.
@@ -63,6 +72,10 @@ Required card flow for branch-based delivery:
 2. Move the card to `Review` when the branch is ready for challenge.
 3. Move the card to `Test` after review findings are resolved and validation is running.
 4. Move the card to `Done` only after the PR is approved, merged, and the definition of done is satisfied.
+
+Windows-native release rule:
+
+- A PR that changes plugin/editor integration behavior must not be merged until Windows-native validation has been recorded.
 
 ## Role Charter
 
@@ -191,6 +204,7 @@ Operational defaults:
 - avoid remote execution
 - separate plugin and server versioning
 - document configuration and startup requirements
+- document Windows-native setup first and treat any WSL workflow as out of scope for V1
 
 ## Working Agreements
 

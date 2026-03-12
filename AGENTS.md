@@ -21,6 +21,10 @@ Use these roles during planning and execution:
 
 ## Repository Defaults
 
+- Windows is the canonical V1 runtime and development target for the S&box loop.
+- The S&box editor and plugin are expected to run on Windows.
+- The MCP server is expected to run on Windows for V1 validation and smoke tests.
+- WSL is not a supported V1 execution mode for this repository.
 - The S&box plugin is the authority for editor and runtime operations.
 - The MCP server is a thin, schema-driven layer that exposes agent-friendly tools.
 - Prefer local-only APIs and structured JSON contracts.
@@ -58,6 +62,10 @@ Every meaningful change should follow this order:
 5. Test defines and runs validation.
 6. Code review checks correctness, regressions, and missing coverage.
 7. DevOps documents or automates setup, packaging, and operational concerns.
+
+Windows-native validation rule:
+
+- A story that touches the S&box integration is not ready for final validation until it has been exercised from a Windows-native runtime path.
 
 ## Default Vertical Slice
 

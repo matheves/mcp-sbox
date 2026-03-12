@@ -1,10 +1,11 @@
 import {
-  type EditorStatusResponse,
-  type HandshakeResponse,
+  type EditorStatusResult,
+  type HandshakeResult,
   PROTOCOL_VERSION,
-} from "../bridge/contracts";
-import type { PluginClient } from "../bridge/pluginClient";
-import { SessionCache } from "../bridge/sessionCache";
+} from "../bridge/contracts.js";
+import { BridgeClientError } from "../bridge/errors.js";
+import type { PluginClient } from "../bridge/pluginClient.js";
+import { SessionCache } from "../bridge/sessionCache.js";
 
 export interface EditorStatusToolResult {
   connected: boolean;
@@ -28,44 +29,86 @@ export async function getEditorStatus(
   client: PluginClient,
   sessions: SessionCache,
 ): Promise<EditorStatusToolResult> {
-  let sessionId = sessions.get();
-  let handshake: HandshakeResponse | null = null;
+  let handshakeResult = sessions.get();
+  let sessionId = handshakeResult?.sessionId ?? null;
 
-  if (!sessionId) {
-    handshake = await client.handshake();
-    if (!handshake.ok || !handshake.result) {
-      throw new Error(handshake.error?.code ?? "PLUGIN_UNREACHABLE");
-    }
-
-    if (handshake.result.protocolVersion !== PROTOCOL_VERSION) {
-      throw new Error("UNSUPPORTED_PROTOCOL");
-    }
-
-    sessionId = handshake.result.sessionId;
-    sessions.set(sessionId);
+  if (!handshakeResult || !sessionId) {
+    handshakeResult = await establishSession(client, sessions);
+    sessionId = handshakeResult.sessionId;
   }
 
-  const status = await client.getEditorStatus(sessionId);
+  let status: EditorStatusResult;
 
-  if (!status.ok || !status.result) {
-    if (status.error?.code === "BAD_SESSION") {
+  try {
+    status = await fetchStatus(client, sessionId);
+  } catch (error) {
+    if (isBridgeError(error, "BAD_SESSION")) {
       sessions.clear();
+      handshakeResult = await establishSession(client, sessions);
+      status = await fetchStatus(client, handshakeResult.sessionId);
+    } else {
+      throw error;
     }
-
-    throw new Error(status.error?.code ?? "PLUGIN_UNREACHABLE");
   }
-
-  const handshakeResult = handshake?.result ?? {
-    sessionId,
-    protocolVersion: PROTOCOL_VERSION,
-    pluginVersion: "unknown",
-  };
 
   return {
     connected: true,
-    sessionId,
+    sessionId: handshakeResult.sessionId,
     protocolVersion: handshakeResult.protocolVersion,
     pluginVersion: handshakeResult.pluginVersion,
-    status: status.result,
+    status,
   };
+}
+
+async function establishSession(
+  client: PluginClient,
+  sessions: SessionCache,
+): Promise<HandshakeResult> {
+  const handshake = await client.handshake();
+
+  if (!handshake.ok || !handshake.result) {
+    throw new BridgeClientError(
+      handshake.error?.code ?? "PLUGIN_UNREACHABLE",
+      handshake.error?.message ?? "Handshake failed.",
+      handshake.error?.data,
+    );
+  }
+
+  if (handshake.result.protocolVersion !== PROTOCOL_VERSION) {
+    throw new BridgeClientError(
+      "UNSUPPORTED_PROTOCOL",
+      "Protocol version is not supported.",
+      {
+        supportedProtocolVersion: PROTOCOL_VERSION,
+        receivedProtocolVersion: handshake.result.protocolVersion,
+      },
+    );
+  }
+
+  sessions.set(handshake.result);
+  return handshake.result;
+}
+
+async function fetchStatus(
+  client: PluginClient,
+  sessionId: string,
+): Promise<EditorStatusResult> {
+  const status = await client.getEditorStatus(sessionId);
+
+  if (!status.ok || !status.result) {
+    throw new BridgeClientError(
+      status.error?.code ?? "PLUGIN_UNREACHABLE",
+      status.error?.message ?? "Editor status request failed.",
+      status.error?.data,
+    );
+  }
+
+  return status.result;
+}
+
+function isBridgeError(
+  error: unknown,
+  code: BridgeClientError["code"],
+): error is BridgeClientError {
+  return error instanceof BridgeClientError && error.code === code;
 }

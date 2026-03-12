@@ -1,5 +1,7 @@
 namespace McpSbox.Plugin.Bridge;
 
+using System.Collections.Generic;
+
 /// <summary>
 /// Minimal local bridge host scaffold for US-001.
 /// The real transport implementation should stay local-only and expose
@@ -20,6 +22,24 @@ public sealed class LocalBridgeHost
 
     public HandshakeResponse Handshake(HandshakeRequest request)
     {
+        if (request.ProtocolVersion != ProtocolVersion)
+        {
+            return new HandshakeResponse(
+                request.RequestId,
+                false,
+                null,
+                new BridgeError(
+                    "UNSUPPORTED_PROTOCOL",
+                    "Protocol version is not supported.",
+                    new Dictionary<string, string>
+                    {
+                        ["supportedProtocolVersion"] = ProtocolVersion,
+                        ["receivedProtocolVersion"] = request.ProtocolVersion,
+                    }
+                )
+            );
+        }
+
         var sessionId = _sessions.CreateSession();
 
         return new HandshakeResponse(
@@ -43,7 +63,7 @@ public sealed class LocalBridgeHost
                 request.RequestId,
                 false,
                 null,
-                new BridgeError("BAD_SESSION", "Session is invalid or expired.")
+                new BridgeError("BAD_SESSION", "Session is invalid or expired.", null)
             );
         }
 
@@ -61,6 +81,6 @@ public sealed record EditorStatusRequest(string RequestId, string SessionId);
 public sealed record EditorIdentity(string Name, string Version);
 public sealed record HandshakeResult(string SessionId, string ProtocolVersion, string PluginVersion, EditorIdentity Editor);
 public sealed record EditorStatusResult(bool EditorRunning, bool ProjectLoaded, string? ProjectPath, string? ActiveScenePath, string PlayMode);
-public sealed record BridgeError(string Code, string Message);
+public sealed record BridgeError(string Code, string Message, IReadOnlyDictionary<string, string>? Data);
 public sealed record HandshakeResponse(string RequestId, bool Ok, HandshakeResult? Result, BridgeError? Error);
 public sealed record EditorStatusResponse(string RequestId, bool Ok, EditorStatusResult? Result, BridgeError? Error);

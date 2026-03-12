@@ -10,6 +10,8 @@ using System.Collections.Concurrent;
 /// </summary>
 public sealed class SessionRegistry
 {
+    private static readonly TimeSpan SessionTtl = TimeSpan.FromMinutes(30);
+
     private readonly ConcurrentDictionary<string, DateTimeOffset> _sessions = new();
 
     public string CreateSession()
@@ -21,7 +23,23 @@ public sealed class SessionRegistry
 
     public bool IsValid(string sessionId)
     {
-        return !string.IsNullOrWhiteSpace(sessionId) && _sessions.ContainsKey(sessionId);
+        if (string.IsNullOrWhiteSpace(sessionId))
+        {
+            return false;
+        }
+
+        if (!_sessions.TryGetValue(sessionId, out var createdAt))
+        {
+            return false;
+        }
+
+        if (DateTimeOffset.UtcNow - createdAt > SessionTtl)
+        {
+            _sessions.TryRemove(sessionId, out _);
+            return false;
+        }
+
+        return true;
     }
 
     public void InvalidateAll()

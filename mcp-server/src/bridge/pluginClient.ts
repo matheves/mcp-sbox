@@ -1,12 +1,10 @@
 import type {
   EditorStatusResponse,
+  HandshakeRequest,
   HandshakeResponse,
-} from "./contracts";
+} from "./contracts.js";
 
-/// Placeholder client for US-001 scaffolding.
-/// The real implementation should speak to the local S&box plugin bridge over
-/// a localhost transport chosen during implementation.
 export interface PluginClient {
-  handshake(): Promise<HandshakeResponse>;
+  handshake(request?: HandshakeRequest): Promise<HandshakeResponse>;
   getEditorStatus(sessionId: string): Promise<EditorStatusResponse>;
 }

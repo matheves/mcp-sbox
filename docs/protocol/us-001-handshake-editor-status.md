@@ -16,6 +16,17 @@ The goal is to prove safe connectivity and editor usability before adding capabi
 - exact protocol version match for `US-001`
 - no capability negotiation yet
 - no streaming yet
+- Windows-native runtime for V1 validation
+
+## Runtime Assumption
+
+For `US-001`, the expected deployment and validation topology is:
+
+- S&box editor runs on Windows
+- plugin bridge runs inside the Windows editor process
+- MCP server runs on Windows for canonical smoke tests
+
+Cross-environment execution is out of scope for this story.
 
 ## Error Codes
 

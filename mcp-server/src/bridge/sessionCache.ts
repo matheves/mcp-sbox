@@ -1,15 +1,17 @@
-export class SessionCache {
-  private sessionId: string | null = null;
+import type { HandshakeResult } from "./contracts.js";
 
-  get(): string | null {
-    return this.sessionId;
+export class SessionCache {
+  private handshake: HandshakeResult | null = null;
+
+  get(): HandshakeResult | null {
+    return this.handshake;
   }
 
-  set(sessionId: string): void {
-    this.sessionId = sessionId;
+  set(handshake: HandshakeResult): void {
+    this.handshake = handshake;
   }
 
   clear(): void {
-    this.sessionId = null;
+    this.handshake = null;
   }
 }

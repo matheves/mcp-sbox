@@ -6,10 +6,12 @@ alwaysApply: true
 # Repo Operating Model
 
 - Treat this repo as a greenfield build for an S&box MCP system.
+- Treat Windows as the canonical V1 runtime for the S&box editor, plugin, and MCP server loop.
 - Optimize for the autonomous loop: inspect -> modify -> compile -> run -> observe -> iterate.
 - The S&box plugin owns direct editor and runtime actions.
 - The MCP server owns tool schemas, routing, and response formatting.
 - Prefer local-only, JSON-based, machine-readable contracts.
+- Do not design around WSL as a supported V1 execution mode.
 - Avoid fragile editor UI automation unless no stable API exists.
 - Keep volatile S&box API usage behind plugin compatibility services.
 - Deliver the smallest end-to-end vertical slice before broad scaffolding.

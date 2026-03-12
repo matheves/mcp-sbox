@@ -8,6 +8,10 @@ Prove the first autonomous S&box MCP loop foundation:
 
 The sprint is successful once an agent can safely determine whether the local plugin is reachable and the editor is usable, then continue into the first read/write workflow with machine-readable responses.
 
+Sprint runtime assumption:
+- Sprint 1 validation is Windows-native.
+- The canonical smoke-test path is a Windows-hosted S&box plugin plus a Windows-hosted MCP server.
+
 ## Active Scope
 
 Committed stories:
@@ -62,3 +66,4 @@ Execution order for Sprint 1:
 - `US-001` returns typed failure states for unreachable plugin, bad session, and unsupported protocol.
 - The plugin/server split remains narrow and local-only.
 - The repo contains the first protocol contracts and implementation scaffolding.
+- Windows-native smoke validation is recorded before the story leaves the sprint validation flow.

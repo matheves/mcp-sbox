@@ -18,20 +18,8 @@ export interface HandshakeRequest {
 export interface HandshakeResponse {
   requestId: string;
   ok: boolean;
-  result?: {
-    sessionId: string;
-    protocolVersion: string;
-    pluginVersion: string;
-    editor: {
-      name: string;
-      version: string;
-    };
-  };
-  error?: {
-    code: BridgeErrorCode;
-    message: string;
-    data?: Record<string, unknown>;
-  };
+  result?: HandshakeResult;
+  error?: BridgeError;
 }
 
 export interface EditorStatusRequest {
@@ -45,16 +33,30 @@ export interface EditorStatusRequest {
 export interface EditorStatusResponse {
   requestId: string;
   ok: boolean;
-  result?: {
-    editorRunning: boolean;
-    projectLoaded: boolean;
-    projectPath: string | null;
-    activeScenePath: string | null;
-    playMode: string;
+  result?: EditorStatusResult;
+  error?: BridgeError;
+}
+
+export interface HandshakeResult {
+  sessionId: string;
+  protocolVersion: string;
+  pluginVersion: string;
+  editor: {
+    name: string;
+    version: string;
   };
-  error?: {
-    code: BridgeErrorCode;
-    message: string;
-    data?: Record<string, unknown>;
-  };
+}
+
+export interface EditorStatusResult {
+  editorRunning: boolean;
+  projectLoaded: boolean;
+  projectPath: string | null;
+  activeScenePath: string | null;
+  playMode: string;
+}
+
+export interface BridgeError {
+  code: BridgeErrorCode;
+  message: string;
+  data?: Record<string, unknown>;
 }
